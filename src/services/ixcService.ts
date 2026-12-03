@@ -554,7 +554,7 @@ export class IxcService {
   }
 
   async imprimirNotaFiscal(id: number): Promise<string | null> {
-    const data = await this.executeAction("get_nf", { id_saida: String(id), base64: "S" });
+    const data = await this.executeAction("imprimir_nota", { id: String(id), base64: "S" });
     return data.base64 || data;
   }
 
