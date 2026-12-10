@@ -79,3 +79,27 @@ export async function buscarConsumoMensal(req: Request, res: Response) {
         return res.status(500).json({ error: "Erro ao buscar consumo mensal." });
     }
 }
+
+export async function reiniciarOnt(req: Request, res: Response) {
+    try {
+        const { id } = req.params;
+        const loginId = Number(id);
+
+        if (!loginId || isNaN(loginId)) {
+            return res.status(400).json({ error: "ID do login inválido." });
+        }
+
+        const resultado = await ixcService.reiniciarOnt(loginId);
+        return res.json({
+            success: true,
+            message: "Reinício da ONT solicitado com sucesso. Aguarde alguns minutos.",
+            data: resultado,
+        });
+    } catch (error: any) {
+        console.error("Erro ao reiniciar ONT:", error);
+        return res.status(500).json({
+            error: true,
+            message: error?.message || "Erro ao reiniciar ONT.",
+        });
+    }
+}

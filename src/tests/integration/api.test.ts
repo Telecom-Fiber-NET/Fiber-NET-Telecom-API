@@ -143,4 +143,27 @@ describe('API Integration Tests', () => {
         });
     });
 
+    describe('POST /logins/:id/reiniciar-ont', () => {
+        it('should trigger ONT reboot', async () => {
+            mockIxcService.reiniciarOnt.mockResolvedValue({ success: true });
+
+            const response = await request(app).post('/api/logins/123/reiniciar-ont');
+
+            expect(response.status).toBe(200);
+            expect(response.body).toMatchObject({ success: true });
+            expect(mockIxcService.reiniciarOnt).toHaveBeenCalledWith(123);
+        });
+    });
+
+    describe('POST /contratos/:id/desbloqueio', () => {
+        it('should trigger contract unlock', async () => {
+            mockIxcService.desbloqueioConfianca.mockResolvedValue({ success: true });
+
+            const response = await request(app).post('/api/contratos/1/desbloqueio');
+
+            expect(response.status).toBe(200);
+            expect(response.body.success).toBe(true);
+            expect(mockIxcService.desbloqueioConfianca).toHaveBeenCalledWith(1);
+        });
+    });
 });

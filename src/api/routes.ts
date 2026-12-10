@@ -28,6 +28,7 @@ import {
   buscarConsumoDiario,
   buscarConsumoMensal,
   executarAcaoLogin,
+  reiniciarOnt,
 } from "./controllers/loginsController";
 import {
   buscarOrdemServico,
@@ -115,6 +116,7 @@ router.post("/auth/recuperar-senha", solicitarRecuperacaoSenha); // Alias fronte
 router.post("/senha/validar", validarForcaSenha);
 
 // ==================== LOGINS ====================
+router.post("/logins/:id/reiniciar-ont", verifyToken, reiniciarOnt); // <--- REINICIAR ONT (antes da rota genérica)
 router.post("/logins/:id/:action", verifyToken, executarAcaoLogin);
 router.get("/logins/:id/consumo/diario", verifyToken, buscarConsumoDiario); // <--- NOVA ROTA CONSUMO DIARIO
 router.get("/logins/:id/consumo/mensal", verifyToken, buscarConsumoMensal); // <--- NOVA ROTA CONSUMO MENSAL

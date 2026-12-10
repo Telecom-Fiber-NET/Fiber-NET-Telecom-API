@@ -121,6 +121,9 @@ describe("IxcService", () => {
       (axiosInstance.post as jest.Mock).mockResolvedValueOnce({
         data: { registros: [] },
       });
+      (axiosInstance.post as jest.Mock).mockResolvedValueOnce({
+        data: { registros: [] },
+      });
 
       const resultado = await ixcService.buscarClientesPorCpf("00000000000");
 
@@ -228,7 +231,7 @@ describe("IxcService", () => {
       expect(axiosInstance.post).toHaveBeenCalledWith(
         expect.stringContaining("/get_pix"),
         expect.objectContaining({
-          id_fatura: 12345,
+          id_areceber: "12345",
           retornar_qrcode: "S",
         })
       );

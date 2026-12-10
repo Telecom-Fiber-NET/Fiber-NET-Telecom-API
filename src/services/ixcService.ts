@@ -665,6 +665,16 @@ export class IxcService {
     });
   }
 
+  async reiniciarOnt(id_login: number | string): Promise<any> {
+    const ontList = await this.ontListar(id_login);
+    const ont = ontList?.[0];
+    if (!ont) {
+      throw new Error("ONT não encontrada para este login.");
+    }
+    // IXC action to reboot ONU: update reboot flag on radpop_radio_cliente_fibra
+    return this.update(IxcEndpoints.ONT, ont.id, { reboot: "S" });
+  }
+
   // ==========================================================================
   // CANCELAMENTO DE CONTRATO (baixa comodato + cancela financeiro)
   // ==========================================================================
