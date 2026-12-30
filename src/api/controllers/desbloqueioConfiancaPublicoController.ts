@@ -46,8 +46,12 @@ async function resolveOwnedContract(document: string, rawContractId: string) {
 }
 
 function isFinancialBlock(contract: any): boolean {
-  // IXC status_internet FA = bloqueio financeiro. Outros estados não são elegíveis.
-  return String(contract?.status_internet || "").toUpperCase() === "FA";
+  // Configure somente após validar o código oficial de bloqueio financeiro no IXC.
+  const allowedStatuses = String(process.env.IXC_TRUST_UNLOCK_FINANCIAL_STATUS || "")
+    .split(",")
+    .map((status) => status.trim().toUpperCase())
+    .filter(Boolean);
+  return allowedStatuses.includes(String(contract?.status_internet || "").trim().toUpperCase());
 }
 
 async function hasOverdueOpenInvoice(customerId: number, contractId: number): Promise<boolean> {
@@ -64,6 +68,7 @@ async function hasOverdueOpenInvoice(customerId: number, contractId: number): Pr
 }
 
 export async function consultarElegibilidadeDesbloqueio(req: Request, res: Response) {
+  res.setHeader("Cache-Control", "no-store, private");
   try {
     const result = await resolveOwnedContract(req.body?.cpfCnpj, String(req.params.id || ""));
     if ("error" in result) return res.status(404).json({ success: false, podeDesbloquearConfianca: false, message: result.error });
@@ -85,6 +90,7 @@ export async function consultarElegibilidadeDesbloqueio(req: Request, res: Respo
 }
 
 export async function solicitarDesbloqueioConfiancaPublico(req: Request, res: Response) {
+  res.setHeader("Cache-Control", "no-store, private");
   try {
     const result = await resolveOwnedContract(req.body?.cpfCnpj, String(req.params.id || ""));
     if ("error" in result) return res.status(404).json({ success: false, message: result.error });
@@ -92,6 +98,10 @@ export async function solicitarDesbloqueioConfiancaPublico(req: Request, res: Re
     if (!isFinancialBlock(result.contract) ||
         !(await hasOverdueOpenInvoice(Number(result.customer.id), Number(result.contract.id)))) {
       return res.status(403).json({ success: false, message: "Este contrato não está elegível para liberação de confiança." });
+    }
+
+    if (!process.env.IXC_TRUST_UNLOCK_FINANCIAL_STATUS) {
+      return res.status(503).json({ success: false, message: "A liberação de confiança está temporariamente indisponível. Fale com nosso atendimento." });
     }
 
     const response = await ixcService.desbloqueioConfianca(Number(result.contract.id));
