@@ -104,7 +104,8 @@ export class IxcService {
     const startTime = Date.now();
 
     try {
-      ixcLogger.operation(`Fetch ${endpoint}`, "start", { payload });
+      const safePayload = payload.qtype === "cliente.cnpj_cpf" ? { ...payload, query: "[REDACTED]" } : payload;
+      ixcLogger.operation(`Fetch ${endpoint}`, "start", { payload: safePayload });
 
       const response = await this.axiosInstance.post(url, payload);
       const duration = Date.now() - startTime;
@@ -241,7 +242,7 @@ export class IxcService {
         });
 
         if (clientes.length === 0) {
-          console.log(`[DEBUG] Nenhum cliente encontrado para CPF/CNPJ: ${cpfLimpo}`);
+          console.log("[DEBUG] Nenhum cliente encontrado para o documento informado.");
           let cpfFormatado = cpfLimpo;
           if (cpfLimpo.length === 11) {
             cpfFormatado = cpfLimpo.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");

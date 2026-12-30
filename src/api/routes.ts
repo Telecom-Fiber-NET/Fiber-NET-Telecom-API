@@ -53,6 +53,7 @@ import { corrigirCancelarLote, statusContrato, baixarComodatoExplicito } from ".
 import { chatbotRoutes } from "../chatbot/routes";
 import { whatsappRoutes } from "../whatsapp/routes";
 import { reactivationRoutes } from "../reativacao/routes";
+import { consultarElegibilidadeDesbloqueio, solicitarDesbloqueioConfiancaPublico } from "./controllers/desbloqueioConfiancaPublicoController";
 
 const router = Router();
 
@@ -120,6 +121,10 @@ router.post("/logins/:id/reiniciar-ont", verifyToken, reiniciarOnt); // <--- REI
 router.post("/logins/:id/:action", verifyToken, executarAcaoLogin);
 router.get("/logins/:id/consumo/diario", verifyToken, buscarConsumoDiario); // <--- NOVA ROTA CONSUMO DIARIO
 router.get("/logins/:id/consumo/mensal", verifyToken, buscarConsumoMensal); // <--- NOVA ROTA CONSUMO MENSAL
+
+// ==================== LIBERAÇÃO DE CONFIANÇA (VALIDAÇÃO POR CPF + CONTRATO) ====================
+router.post("/contratos/:id/desbloqueio-confianca/elegibilidade", consultarElegibilidadeDesbloqueio);
+router.post("/contratos/:id/desbloqueio-confianca", solicitarDesbloqueioConfiancaPublico);
 
 // ==================== BOLETOS E NOTAS ====================
 
